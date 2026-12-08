@@ -3803,7 +3803,7 @@ function renderInitiativePhotoPreviews() {
         <img src="${p.src}" alt="প্রিভিউ" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-800">
         <div class="flex-1 min-w-0">
           <div class="text-[10px] text-slate-400 mb-0.5">ছবি ${(idx + 1).toLocaleString('bn-BD')} এর শিরোনাম</div>
-          <input type="text" value="${escapeHtmlSafe(p.title)}" oninput="updateEditingPhotoTitle(${idx}, this.value)" placeholder="যেমন: কম্বল বিতরণ মুহূর্ত" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none focus:border-sky-500">
+          <input type="text" value="${escapeHtmlSafe(p.title)}" oninput="updateEditingPhotoTitle(${idx}, this.value)" placeholder="ছবির শিরোনাম লিখুন" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none focus:border-sky-500">
         </div>
         <button type="button" onclick="removeEditingInitiativePhoto(${idx})" class="w-5 h-5 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-xs flex items-center justify-center shadow cursor-pointer shrink-0" title="ছবিটি সরান">&times;</button>
       </div>
