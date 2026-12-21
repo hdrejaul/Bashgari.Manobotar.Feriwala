@@ -1311,6 +1311,10 @@ function updateAdminUI() {
 
   const isAdminPageActive = Boolean(document.getElementById('adminPageView') && !document.getElementById('adminPageView').classList.contains('hidden'));
   const openDistModalBtn = document.getElementById('openDistModalBtn');
+  const noticeBanner = document.getElementById('noticeBanner');
+  if (noticeBanner) {
+    noticeBanner.style.display = isAdminPageActive ? 'none' : '';
+  }
   if (donateInfoBtn) {
     if (isAdminPageActive) {
       donateInfoBtn.classList.add('hidden');
