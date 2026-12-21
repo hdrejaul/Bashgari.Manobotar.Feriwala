@@ -403,7 +403,9 @@ function setupEvents() {
   // স্ক্রল করে #donateInfoBtn (১) ভিউপোর্ট থেকে হারিয়ে গেলে #floatingDonateBtn (৪) দেখানো
   if (donateInfoBtnEl && floatingDonateBtnEl) {
     const toggleFloatingBtn = (show) => {
-      if (show) {
+      const admPage = document.getElementById('adminPageView');
+      const onAdminPage = Boolean(admPage && !admPage.classList.contains('hidden'));
+      if (show && !onAdminPage) {
         floatingDonateBtnEl.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
         floatingDonateBtnEl.classList.add('opacity-100', 'scale-100', 'pointer-events-auto');
       } else {
@@ -1314,6 +1316,10 @@ function updateAdminUI() {
   const noticeBanner = document.getElementById('noticeBanner');
   if (noticeBanner) {
     noticeBanner.style.display = isAdminPageActive ? 'none' : '';
+  }
+  const floatingDonateBtn = document.getElementById('floatingDonateBtn');
+  if (floatingDonateBtn) {
+    floatingDonateBtn.style.display = isAdminPageActive ? 'none' : '';
   }
   if (donateInfoBtn) {
     if (isAdminPageActive) {
