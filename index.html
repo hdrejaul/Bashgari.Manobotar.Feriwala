@@ -176,7 +176,7 @@
         <!-- এডমিন প্যানেল বাটন (শুধুমাত্র লগইন করা এডমিনের জন্য) -->
         <button id="headerAdminPanelBtn" onclick="openAdminPage()" title="এডমিন প্যানেলে যান" class="hidden px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition-colors text-xs items-center gap-1.5 cursor-pointer shadow-sm">
           <i data-lucide="shield-check" class="w-3.5 sm:w-4 h-3.5 sm:h-4 text-amber-400 shrink-0"></i>
-          <span class="font-semibold text-[11px] sm:text-xs">এডমিন</span>
+          <span id="headerAdminNameText" class="font-semibold text-[11px] sm:text-xs">এডমিন</span>
         </button>
 
         <!-- বন্টন তালিকা পেজ বাটন (সবার জন্য) -->
@@ -414,7 +414,7 @@
 
       <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-300">
         <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
-        <span>এডমিন প্যানেল</span>
+        <span id="adminPageWelcomeName">এডমিন প্যানেল</span>
       </div>
 
       <button type="button" onclick="toggleAdminAuth()" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
@@ -1263,6 +1263,11 @@
               <span class="text-[10px] text-slate-500">এন্ট্রি ও সংশোধন সুবিধা</span>
             </div>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5 text-center">এডমিনের নাম লিখুন</label>
+          <input type="text" id="adminNameInput" autocomplete="off" placeholder="নাম দিন" class="w-full bg-slate-950/90 border-2 border-slate-700 hover:border-slate-600 focus:border-amber-500 rounded-2xl py-2.5 px-4 text-center text-white text-sm font-semibold transition-all shadow-inner focus:outline-none focus:ring-4 focus:ring-amber-500/15">
         </div>
 
         <div>
@@ -2148,6 +2153,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261221_5"></script>
+  <script src="app.js?v=20261221_6"></script>
 </body>
 </html>

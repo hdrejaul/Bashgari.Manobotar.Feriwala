@@ -40,6 +40,8 @@ const CONFIG = {
 // স্টেট
 let currentData = { ...DEFAULT_DATA };
 let isAdmin = (localStorage.getItem('bm_is_admin') === 'true') || (sessionStorage.getItem('bm_is_admin') === 'true');
+let currentAdminName = sessionStorage.getItem('bm_admin_name') || localStorage.getItem('bm_admin_name') || '';
+const ALLOWED_ADMIN_NAMES = { 'rejaul': 'Rejaul', 'arman': 'Arman' };
 
 // লোকাল স্টোরেজ কী
 const STORAGE_KEY_URL = 'bm_sheet_url';
@@ -269,8 +271,11 @@ function toggleAdminAuth(e) {
   if (e && e.preventDefault) e.preventDefault();
   if (isAdmin) {
     isAdmin = false;
+    currentAdminName = '';
     sessionStorage.removeItem('bm_is_admin');
+    sessionStorage.removeItem('bm_admin_name');
     localStorage.removeItem('bm_is_admin');
+    localStorage.removeItem('bm_admin_name');
     if (window.location.hash.toLowerCase() === '#admin') {
       try {
         history.replaceState(null, null, window.location.pathname + window.location.search);
@@ -1135,39 +1140,58 @@ function setupEvents() {
 
 // এডমিন লগইন
 function doLogin() {
+  const nameInput = document.getElementById('adminNameInput');
   const pinInput = document.getElementById('adminPinInput');
   const rememberCheckbox = document.getElementById('rememberPinCheckbox');
+  const rawName = (nameInput?.value || '').trim().toLowerCase();
+  const validName = ALLOWED_ADMIN_NAMES[rawName] || '';
   const pin = pinInput?.value.trim();
+
+  if (!validName) {
+    showToast('শুধুমাত্র Rejaul এবং Arman লগইন করতে পারবেন!', true);
+    if (nameInput) nameInput.focus();
+    return;
+  }
 
   if (isValidAdminPin(pin)) {
     isAdmin = true;
+    currentAdminName = validName;
     sessionStorage.setItem('bm_is_admin', 'true');
+    sessionStorage.setItem('bm_admin_name', validName);
     
-    // ডিভাইসে পিন মনে রাখা / সংরক্ষণ করা
+    // ডিভাইসে পিন ও নাম মনে রাখা / সংরক্ষণ করা
     if (rememberCheckbox && rememberCheckbox.checked) {
       localStorage.setItem(STORAGE_KEY_SAVED_PIN, pin);
+      localStorage.setItem('bm_saved_admin_name', validName);
       localStorage.setItem('bm_is_admin', 'true'); // রিফ্রেশ দিলেও এডমিন মোড অন থাকবে
+      localStorage.setItem('bm_admin_name', validName);
     } else {
       localStorage.removeItem(STORAGE_KEY_SAVED_PIN);
+      localStorage.removeItem('bm_saved_admin_name');
       localStorage.removeItem('bm_is_admin');
+      localStorage.removeItem('bm_admin_name');
     }
 
     closeModal('loginModal');
     updateAdminUI();
     render();
     openAdminPage();
-    showToast('এডমিন মোড সক্রিয় হয়েছে!');
+    showToast(`স্বাগতম, ${validName}! এডমিন মোড সক্রিয় হয়েছে।`);
   } else {
     showToast('ভুল পিন কোড!', true);
   }
 }
 
-// লগইন মডাল ওপেন হলে সংরক্ষিত পিন অটো-লোড করা
+// লগইন মডাল ওপেন হলে সংরক্ষিত পিন ও নাম অটো-লোড করা
 function prepareLoginModal() {
+  const nameInput = document.getElementById('adminNameInput');
   const pinInput = document.getElementById('adminPinInput');
   const rememberCheckbox = document.getElementById('rememberPinCheckbox');
   const clearBtn = document.getElementById('clearSavedPinBtn');
   const savedPin = localStorage.getItem(STORAGE_KEY_SAVED_PIN);
+  const savedName = localStorage.getItem('bm_saved_admin_name') || '';
+
+  if (nameInput) nameInput.value = savedName;
 
   if (savedPin) {
     if (pinInput) pinInput.value = savedPin;
@@ -1176,6 +1200,8 @@ function prepareLoginModal() {
       clearBtn.classList.remove('hidden');
       clearBtn.onclick = () => {
         localStorage.removeItem(STORAGE_KEY_SAVED_PIN);
+        localStorage.removeItem('bm_saved_admin_name');
+        if (nameInput) nameInput.value = '';
         if (pinInput) pinInput.value = '';
         if (rememberCheckbox) rememberCheckbox.checked = false;
         clearBtn.classList.add('hidden');
@@ -1358,6 +1384,10 @@ function updateAdminUI() {
 
   if (isAdmin) {
     if (btnText) btnText.innerText = "লগআউট";
+    const headerNameEl = document.getElementById('headerAdminNameText');
+    if (headerNameEl) headerNameEl.textContent = currentAdminName || 'এডমিন';
+    const welcomeNameEl = document.getElementById('adminPageWelcomeName');
+    if (welcomeNameEl) welcomeNameEl.textContent = currentAdminName ? `স্বাগতম, ${currentAdminName}` : 'এডমিন প্যানেল';
     document.querySelectorAll('.admin-init-only').forEach(el => el.classList.remove('hidden'));
     const initPage = document.getElementById('initiativesPageView');
     if (initPage && !initPage.classList.contains('hidden')) {
