@@ -1147,8 +1147,14 @@ function doLogin() {
   const validName = ALLOWED_ADMIN_NAMES[rawName] || '';
   const pin = pinInput?.value.trim();
 
+  if (!rawName) {
+    showToast('আপনি এডমিন হলে আপনার নাম দিন!', true);
+    if (nameInput) nameInput.focus();
+    return;
+  }
+
   if (!validName) {
-    showToast('শুধুমাত্র Rejaul এবং Arman লগইন করতে পারবেন!', true);
+    showToast('সঠিক এডমিন নাম দিন!', true);
     if (nameInput) nameInput.focus();
     return;
   }
