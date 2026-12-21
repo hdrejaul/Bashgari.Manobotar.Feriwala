@@ -4464,3 +4464,45 @@ window.openAdminOrLogin = openAdminOrLogin;
 window.openAdminPage = openAdminPage;
 window.setAdminRecordTab = setAdminRecordTab;
 window.renderAdminRecords = renderAdminRecords;
+
+function openAdminCustodiansModal() {
+  const listEl = document.getElementById('adminCustodiansModalList');
+  if (!listEl) return;
+  const isTransferItem = (d) => Boolean(d.isTransfer || (d.amount < 0) || String(d.donor || '').includes('হস্তান্তর') || String(d.donor || '').toLowerCase().includes('transfer'));
+  const recs = currentData.receivers || [];
+
+  if (recs.length === 0) {
+    listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">কোনো তথ্য পাওয়া যায়নি</div>`;
+  } else {
+    listEl.innerHTML = recs.map(r => {
+      const nameKey = (r.name || '').toLowerCase();
+      const direct = (currentData.deposits || []).filter(d => !isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const tOut = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.donor || '').toLowerCase().includes(nameKey)).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const tIn = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const recv = (tOut > 0 || tIn > 0) ? (direct + tIn - tOut) : (Number(r.received) || direct);
+      const exp = Number(r.expense) || 0;
+      const bal = recv - exp;
+      return `
+        <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white text-sm">${escapeHtmlSafe(r.name)}</span>
+            <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full ${bal > 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}">হাতে আছে: ${formatTaka(bal)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-slate-400 text-[11px]">মোট গ্রহণ:</span>
+              <span class="font-mono font-bold text-emerald-400">${formatTaka(recv)}</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-slate-400 text-[11px]">মোট খরচ:</span>
+              <span class="font-mono font-bold text-rose-400">${formatTaka(exp)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  openModal('adminCustodiansModal');
+  if (window.lucide) lucide.createIcons();
+}
+window.openAdminCustodiansModal = openAdminCustodiansModal;

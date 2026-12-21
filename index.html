@@ -442,19 +442,19 @@
       </div>
     </div>
 
-    <!-- 2. এক নজরে লাইভ হিসাব ও দায়িত্বশীলদের ব্যালেন্স -->
-    <div class="grid grid-cols-3 gap-2 sm:gap-3">
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 sm:p-4">
-        <div class="text-[10px] sm:text-xs text-slate-400">মোট জমা</div>
-        <div id="adminStatDeposit" class="text-sm sm:text-xl font-extrabold text-emerald-400 mt-0.5 tabular-nums">৳ 0</div>
+    <!-- 2. এক নজরে লাইভ হিসাব (Compact) & দায়িত্বশীলদের ব্যালেন্স -->
+    <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-2.5 py-2 sm:px-3 sm:py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+        <span class="text-[10px] sm:text-xs text-slate-400">মোট জমা</span>
+        <span id="adminStatDeposit" class="text-xs sm:text-base font-extrabold text-emerald-400 tabular-nums">৳ 0</span>
       </div>
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 sm:p-4">
-        <div class="text-[10px] sm:text-xs text-slate-400">মোট খরচ</div>
-        <div id="adminStatExpense" class="text-sm sm:text-xl font-extrabold text-rose-400 mt-0.5 tabular-nums">৳ 0</div>
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-2.5 py-2 sm:px-3 sm:py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+        <span class="text-[10px] sm:text-xs text-slate-400">মোট খরচ</span>
+        <span id="adminStatExpense" class="text-xs sm:text-base font-extrabold text-rose-400 tabular-nums">৳ 0</span>
       </div>
-      <div class="rounded-2xl bg-emerald-950/35 border border-emerald-500/30 p-3 sm:p-4">
-        <div class="text-[10px] sm:text-xs text-emerald-300/80">অবশিষ্ট ফান্ড</div>
-        <div id="adminStatBalance" class="text-sm sm:text-xl font-extrabold text-white mt-0.5 tabular-nums">৳ 0</div>
+      <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/30 px-2.5 py-2 sm:px-3 sm:py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+        <span class="text-[10px] sm:text-xs text-emerald-300/80">অবশিষ্ট ফান্ড</span>
+        <span id="adminStatBalance" class="text-xs sm:text-base font-extrabold text-white tabular-nums">৳ 0</span>
       </div>
     </div>
 
@@ -501,9 +501,9 @@
           <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
           <span>উদ্যোগসমূহ</span>
         </button>
-        <button id="openChangePinBtn" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
-          <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
-          <span>পিন পরিবর্তন</span>
+        <button type="button" onclick="openAdminCustodiansModal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="wallet" class="w-4 h-4 text-cyan-400"></i>
+          <span>তহবিল হিসাব</span>
         </button>
       </div>
     </div>
@@ -2152,6 +2152,27 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261221_9"></script>
+  <!-- Admin Custodians Breakdown Modal (কার কাছে কত টাকা ও কে কত খরচ করলো) -->
+  <div id="adminCustodiansModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="anim-modal-pop bg-slate-900 border border-slate-700/80 w-full max-w-md rounded-3xl p-4 sm:p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h3 class="font-bold text-white text-sm sm:text-base">দায়িত্বশীলদের তহবিল ও খরচ</h3>
+            <p class="text-[11px] text-slate-400">কার কাছে কত টাকা ও কে কত খরচ করেছে</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('adminCustodiansModal')" class="p-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="adminCustodiansModalList" class="py-3 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <script src="app.js?v=20261221_10"></script>
 </body>
 </html>
