@@ -1362,7 +1362,10 @@ function updateAdminUI() {
 
   if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
 
-  const isAdminPageActive = Boolean(document.getElementById('adminPageView') && !document.getElementById('adminPageView').classList.contains('hidden'));
+  const isAdminPageActive = Boolean(
+    (document.getElementById('adminPageView') && !document.getElementById('adminPageView').classList.contains('hidden')) ||
+    (document.getElementById('custodiansPageView') && !document.getElementById('custodiansPageView').classList.contains('hidden'))
+  );
   const openDistModalBtn = document.getElementById('openDistModalBtn');
   const noticeBanner = document.getElementById('noticeBanner');
   if (noticeBanner) {
@@ -1422,6 +1425,10 @@ function updateAdminUI() {
     if (admPage && !admPage.classList.contains('hidden')) {
       renderAdminPage();
     }
+    const custPage = document.getElementById('custodiansPageView');
+    if (custPage && !custPage.classList.contains('hidden')) {
+      renderCustodiansPage();
+    }
     if (quickBtn) quickBtn.classList.remove('hidden');
     const distPrivacyBadge = document.getElementById('distPrivacyBadge');
     if (distPrivacyBadge) {
@@ -1432,6 +1439,10 @@ function updateAdminUI() {
     if (btnText) btnText.innerText = "এডমিন";
     const admPage = document.getElementById('adminPageView');
     if (admPage && !admPage.classList.contains('hidden')) {
+      goHomePage(false);
+    }
+    const custPage = document.getElementById('custodiansPageView');
+    if (custPage && !custPage.classList.contains('hidden')) {
       goHomePage(false);
     }
     document.querySelectorAll('.admin-init-only').forEach(el => el.classList.add('hidden'));
@@ -3090,10 +3101,12 @@ function openDistributionPage(updateHash = true) {
   const sumPage = document.getElementById('summaryPageView');
   const initPage = document.getElementById('initiativesPageView');
   const admPage = document.getElementById('adminPageView');
+  const custPage = document.getElementById('custodiansPageView');
   if (dash) dash.classList.add('hidden');
   if (sumPage) sumPage.classList.add('hidden');
   if (initPage) initPage.classList.add('hidden');
   if (admPage) admPage.classList.add('hidden');
+  if (custPage) custPage.classList.add('hidden');
   if (distPage) distPage.classList.remove('hidden');
   renderDistributions();
   updateAdminUI();
@@ -3109,14 +3122,16 @@ function goHomePage(updateHash = true) {
   const sumPage = document.getElementById('summaryPageView');
   const initPage = document.getElementById('initiativesPageView');
   const admPage = document.getElementById('adminPageView');
+  const custPage = document.getElementById('custodiansPageView');
   if (distPage) distPage.classList.add('hidden');
   if (sumPage) sumPage.classList.add('hidden');
   if (initPage) initPage.classList.add('hidden');
   if (admPage) admPage.classList.add('hidden');
+  if (custPage) custPage.classList.add('hidden');
   if (dash) dash.classList.remove('hidden');
   updateAdminUI();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (updateHash && (window.location.hash === '#distributions' || window.location.hash === '#summary' || window.location.hash === '#initiatives' || window.location.hash === '#admin')) {
+  if (updateHash && (window.location.hash === '#distributions' || window.location.hash === '#summary' || window.location.hash === '#initiatives' || window.location.hash === '#admin' || window.location.hash === '#custodians')) {
     history.pushState({ page: 'dashboard' }, '', window.location.pathname + window.location.search);
   }
 }
@@ -3144,6 +3159,9 @@ window.addEventListener('popstate', () => {
   } else if (window.location.hash === '#admin') {
     if (isAdmin) openAdminPage(false);
     else openAdminOrLogin();
+  } else if (window.location.hash === '#custodians') {
+    if (isAdmin) openCustodiansPage(false);
+    else openAdminOrLogin();
   } else {
     goHomePage(false);
   }
@@ -3157,6 +3175,8 @@ if (window.location.hash === '#distributions') {
   setTimeout(() => openInitiativesPage(false), 50);
 } else if (window.location.hash === '#admin') {
   setTimeout(() => { if (isAdmin) openAdminPage(false); }, 50);
+} else if (window.location.hash === '#custodians') {
+  setTimeout(() => { if (isAdmin) openCustodiansPage(false); }, 50);
 }
 
 // মাঠ পর্যায়ে বন্টনের জন্য প্রফেশনাল A4 প্রিন্ট শিট তৈরি
@@ -3515,10 +3535,12 @@ function openSummaryPage(updateHash = true) {
   const sumPage = document.getElementById('summaryPageView');
   const initPage = document.getElementById('initiativesPageView');
   const admPage = document.getElementById('adminPageView');
+  const custPage = document.getElementById('custodiansPageView');
   if (dash) dash.classList.add('hidden');
   if (distPage) distPage.classList.add('hidden');
   if (initPage) initPage.classList.add('hidden');
   if (admPage) admPage.classList.add('hidden');
+  if (custPage) custPage.classList.add('hidden');
   if (sumPage) sumPage.classList.remove('hidden');
 
   renderSummaryPageContent();
@@ -4239,10 +4261,12 @@ function openInitiativesPage(updateHash = true) {
   const sumPage = document.getElementById('summaryPageView');
   const initPage = document.getElementById('initiativesPageView');
   const admPage = document.getElementById('adminPageView');
+  const custPage = document.getElementById('custodiansPageView');
   if (dash) dash.classList.add('hidden');
   if (distPage) distPage.classList.add('hidden');
   if (sumPage) sumPage.classList.add('hidden');
   if (admPage) admPage.classList.add('hidden');
+  if (custPage) custPage.classList.add('hidden');
   if (initPage) initPage.classList.remove('hidden');
   renderAdminTrialInitiatives();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4299,11 +4323,13 @@ function openAdminPage(updateHash = true) {
   const sumPage = document.getElementById('summaryPageView');
   const initPage = document.getElementById('initiativesPageView');
   const admPage = document.getElementById('adminPageView');
+  const custPage = document.getElementById('custodiansPageView');
 
   if (dash) dash.classList.add('hidden');
   if (distPage) distPage.classList.add('hidden');
   if (sumPage) sumPage.classList.add('hidden');
   if (initPage) initPage.classList.add('hidden');
+  if (custPage) custPage.classList.add('hidden');
   if (admPage) admPage.classList.remove('hidden');
 
   updateAdminUI();
@@ -4465,44 +4491,81 @@ window.openAdminPage = openAdminPage;
 window.setAdminRecordTab = setAdminRecordTab;
 window.renderAdminRecords = renderAdminRecords;
 
-function openAdminCustodiansModal() {
-  const listEl = document.getElementById('adminCustodiansModalList');
+function openCustodiansPage(updateHash = true) {
+  if (!isAdmin) {
+    openAdminOrLogin();
+    return;
+  }
+  const dash = document.getElementById('dashboardView');
+  const distPage = document.getElementById('distributionPageView');
+  const sumPage = document.getElementById('summaryPageView');
+  const initPage = document.getElementById('initiativesPageView');
+  const admPage = document.getElementById('adminPageView');
+  const custPage = document.getElementById('custodiansPageView');
+
+  if (dash) dash.classList.add('hidden');
+  if (distPage) distPage.classList.add('hidden');
+  if (sumPage) sumPage.classList.add('hidden');
+  if (initPage) initPage.classList.add('hidden');
+  if (admPage) admPage.classList.add('hidden');
+  if (custPage) custPage.classList.remove('hidden');
+
+  updateAdminUI();
+  renderCustodiansPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (window.lucide) lucide.createIcons();
+  if (updateHash && window.location.hash !== '#custodians') {
+    history.pushState({ page: 'custodians' }, '', '#custodians');
+  }
+}
+
+function renderCustodiansPage() {
+  const listEl = document.getElementById('adminCustodiansPageList');
   if (!listEl) return;
   const isTransferItem = (d) => Boolean(d.isTransfer || (d.amount < 0) || String(d.donor || '').includes('হস্তান্তর') || String(d.donor || '').toLowerCase().includes('transfer'));
   const recs = currentData.receivers || [];
+  const memberImages = {
+    'rejaul': 'rejaul.jpeg',
+    'arman': 'arman.jpg',
+    'fayez': 'fayez.jpg',
+    'faruk': 'faruk.jpg'
+  };
 
   if (recs.length === 0) {
-    listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">কোনো তথ্য পাওয়া যায়নি</div>`;
-  } else {
-    listEl.innerHTML = recs.map(r => {
-      const nameKey = (r.name || '').toLowerCase();
-      const direct = (currentData.deposits || []).filter(d => !isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const tOut = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.donor || '').toLowerCase().includes(nameKey)).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const tIn = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const recv = (tOut > 0 || tIn > 0) ? (direct + tIn - tOut) : (Number(r.received) || direct);
-      const exp = Number(r.expense) || 0;
-      const bal = recv - exp;
-      return `
-        <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-white text-sm">${escapeHtmlSafe(r.name)}</span>
-            <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full ${bal > 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}">হাতে আছে: ${formatTaka(bal)}</span>
+    listEl.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-500">কোনো তথ্য পাওয়া যায়নি</div>`;
+    return;
+  }
+
+  listEl.innerHTML = recs.map(r => {
+    const nameKey = (r.name || '').trim().toLowerCase();
+    const imgSrc = memberImages[nameKey] || 'logo.png';
+    const direct = (currentData.deposits || []).filter(d => !isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+    const tOut = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.donor || '').toLowerCase().includes(nameKey)).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+    const tIn = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+    const recv = (tOut > 0 || tIn > 0) ? (direct + tIn - tOut) : (Number(r.received) || direct);
+    const exp = Number(r.expense) || 0;
+    const bal = recv - exp;
+    return `
+      <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-3.5 sm:p-4 space-y-3 shadow-md">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${imgSrc}" alt="${escapeHtmlSafe(r.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-700 shrink-0">
+            <span class="font-bold text-white text-sm sm:text-base truncate">${escapeHtmlSafe(r.name)}</span>
           </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
-              <span class="text-slate-400 text-[11px]">মোট গ্রহণ:</span>
-              <span class="font-mono font-bold text-emerald-400">${formatTaka(recv)}</span>
-            </div>
-            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
-              <span class="text-slate-400 text-[11px]">মোট খরচ:</span>
-              <span class="font-mono font-bold text-rose-400">${formatTaka(exp)}</span>
-            </div>
+          <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full shrink-0 ${bal > 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}">হাতে আছে: ${formatTaka(bal)}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 flex items-center justify-between">
+            <span class="text-slate-400 text-[11px]">মোট গ্রহণ:</span>
+            <span class="font-mono font-bold text-emerald-400">${formatTaka(recv)}</span>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 flex items-center justify-between">
+            <span class="text-slate-400 text-[11px]">মোট খরচ:</span>
+            <span class="font-mono font-bold text-rose-400">${formatTaka(exp)}</span>
           </div>
         </div>
-      `;
-    }).join('');
-  }
-  openModal('adminCustodiansModal');
-  if (window.lucide) lucide.createIcons();
+      </div>
+    `;
+  }).join('');
 }
-window.openAdminCustodiansModal = openAdminCustodiansModal;
+window.openCustodiansPage = openCustodiansPage;

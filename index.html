@@ -501,7 +501,7 @@
           <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
           <span>উদ্যোগসমূহ</span>
         </button>
-        <button type="button" onclick="openAdminCustodiansModal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="button" onclick="openCustodiansPage()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
           <i data-lucide="wallet" class="w-4 h-4 text-cyan-400"></i>
           <span>তহবিল হিসাব</span>
         </button>
@@ -521,6 +521,42 @@
 
       <div id="adminRecordsContainer" class="space-y-2 max-h-[420px] overflow-y-auto pr-0.5"></div>
     </div>
+  </main>
+
+  <!-- Separate Page View: দায়িত্বশীলদের তহবিল ও খরচ হিসাব -->
+  <main id="custodiansPageView" class="hidden max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-5 flex-1 w-full space-y-3 sm:space-y-4">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-lg">
+      <button type="button" onclick="openAdminPage()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
+        <i data-lucide="arrow-left" class="w-4 h-4 text-amber-400"></i>
+        <span>এডমিন প্যানেল</span>
+      </button>
+
+      <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-cyan-300">
+        <i data-lucide="wallet" class="w-4 h-4 text-cyan-400"></i>
+        <span>তহবিল হিসাব</span>
+      </div>
+
+      <button type="button" onclick="goHomePage()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
+        <i data-lucide="home" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span>হোম</span>
+      </button>
+    </div>
+
+    <!-- Custodians Content Card -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-5 shadow-xl space-y-3">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400 shrink-0">
+          <i data-lucide="users" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-white text-sm sm:text-base">দায়িত্বশীলদের তহবিল ও খরচ হিসাব</h2>
+          <p class="text-[10px] sm:text-xs text-slate-400">কার কাছে কত টাকা জমা আছে এবং কে কত খরচ করেছেন</p>
+        </div>
+      </div>
+
+      <div id="adminCustodiansPageList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5"></div>
+    </section>
   </main>
 
   <!-- Separate Page View: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ -->
@@ -2152,27 +2188,6 @@
     </div>
   </div>
 
-  <!-- Admin Custodians Breakdown Modal (কার কাছে কত টাকা ও কে কত খরচ করলো) -->
-  <div id="adminCustodiansModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="anim-modal-pop bg-slate-900 border border-slate-700/80 w-full max-w-md rounded-3xl p-4 sm:p-5 shadow-2xl my-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-            <i data-lucide="wallet" class="w-4 h-4"></i>
-          </span>
-          <div>
-            <h3 class="font-bold text-white text-sm sm:text-base">দায়িত্বশীলদের তহবিল ও খরচ</h3>
-            <p class="text-[11px] text-slate-400">কার কাছে কত টাকা ও কে কত খরচ করেছে</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('adminCustodiansModal')" class="p-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="adminCustodiansModalList" class="py-3 space-y-2.5"></div>
-    </div>
-  </div>
-
-  <script src="app.js?v=20261221_10"></script>
+  <script src="app.js?v=20261221_11"></script>
 </body>
 </html>
