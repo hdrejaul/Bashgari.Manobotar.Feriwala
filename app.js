@@ -4358,26 +4358,6 @@ function renderAdminPage() {
   if (elExp) elExp.textContent = formatTaka(totalExp);
   if (elBal) elBal.textContent = formatTaka(balance);
 
-  const recStrip = document.getElementById('adminReceiversStrip');
-  if (recStrip) {
-    const recs = currentData.receivers || [];
-    recStrip.innerHTML = recs.map(r => {
-      const nameKey = (r.name || '').toLowerCase();
-      const direct = (currentData.deposits || []).filter(d => !isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const tOut = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.donor || '').toLowerCase().includes(nameKey)).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const tIn = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const recv = (tOut > 0 || tIn > 0) ? (direct + tIn - tOut) : (Number(r.received) || direct);
-      const exp = Number(r.expense) || 0;
-      const bal = recv - exp;
-      return `
-        <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-200 truncate">${escapeHtmlSafe(r.name)}</span>
-          <span class="font-mono text-xs font-bold ${bal > 0 ? 'text-emerald-400' : 'text-slate-400'} shrink-0">${formatTaka(bal)}</span>
-        </div>
-      `;
-    }).join('');
-  }
-
   renderAdminRecords();
 }
 
