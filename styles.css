@@ -331,3 +331,44 @@ body {
 .notice-marquee-active:hover {
   animation-play-state: paused;
 }
+
+/* Smooth Top Toast & Login Alert Animations */
+@keyframes toastSlideDown {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.anim-toast-in {
+  animation: toastSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes alertDropShake {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0) translateX(-4px) scale(1);
+  }
+  65% {
+    transform: translateX(4px);
+  }
+  82% {
+    transform: translateX(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.anim-alert-shake {
+  animation: alertDropShake 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

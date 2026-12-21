@@ -1152,10 +1152,11 @@ function doLogin() {
     const txt = document.getElementById('loginAlertText');
     if (box && txt) {
       txt.textContent = msg;
-      box.classList.remove('hidden');
+      box.classList.remove('hidden', 'anim-alert-shake');
+      void box.offsetWidth;
+      box.classList.add('anim-alert-shake');
       if (window.lucide) lucide.createIcons();
     }
-    showToast(msg, true);
   };
   const clearLoginAlert = () => {
     const box = document.getElementById('loginAlertBanner');
@@ -2968,7 +2969,9 @@ function showToast(msg, isError = false) {
     </span>
     <span class="leading-snug">${escapeHtmlSafe(msg)}</span>
   `;
-  t.classList.remove('hidden');
+  t.classList.remove('hidden', 'anim-toast-in');
+  void t.offsetWidth;
+  t.classList.add('anim-toast-in');
   if (window.lucide) lucide.createIcons();
   toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
 }
