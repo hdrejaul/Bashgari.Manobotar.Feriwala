@@ -173,6 +173,12 @@
       <!-- Header Utility Actions -->
       <div class="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
 
+        <!-- এডমিন প্যানেল বাটন (শুধুমাত্র লগইন করা এডমিনের জন্য) -->
+        <button id="headerAdminPanelBtn" onclick="openAdminPage()" title="এডমিন প্যানেলে যান" class="hidden px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition-colors text-xs items-center gap-1.5 cursor-pointer shadow-sm">
+          <i data-lucide="shield-check" class="w-3.5 sm:w-4 h-3.5 sm:h-4 text-amber-400 shrink-0"></i>
+          <span class="font-semibold text-[11px] sm:text-xs">এডমিন</span>
+        </button>
+
         <!-- বন্টন তালিকা পেজ বাটন (সবার জন্য) -->
         <button id="openDistModalBtn" onclick="openDistributionPage()" title="সহায়তা ও বন্টন তালিকা পেজে যান" class="px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-teal-950/70 hover:bg-teal-900/80 text-teal-300 hover:text-teal-200 border border-teal-500/40 hover:border-teal-400 transition-colors text-xs flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-sm">
           <i data-lucide="package-check" class="w-3.5 sm:w-4 h-3.5 sm:h-4 text-teal-400 shrink-0"></i>
@@ -199,98 +205,7 @@
     </div>
   </header>
 
-  <!-- Admin Action Bar (Only shows when logged in, Sticky Locked at Top on Scroll) -->
-  <div id="adminBar" class="hidden sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-amber-500/30 px-3 sm:px-4 py-2 shadow-xl">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
-      
-      <!-- Left: Status Badge & Admin Initiative/Tab Quick Switcher -->
-      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-        <div class="flex items-center gap-1.5 text-xs text-amber-300 font-semibold">
-          <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
-          <span class="hidden sm:inline">এডমিন প্যানেল সক্রিয়</span>
-        </div>
-
-        <div id="adminTabSelectorWrapper" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950 border border-amber-500/30 text-xs">
-          <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span class="text-amber-200 font-bold hidden md:inline">চলতি উদ্যোগ:</span>
-          <select id="adminTabSelect" class="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer">
-            <option value="">মূল শিট (ডিফল্ট)</option>
-          </select>
-          <button id="setDefaultTabBtn" type="button" title="এই উদ্যোগটিকে সবার জন্য ডিফল্ট হিসেবে সেট করুন" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold hover:bg-emerald-500/25 transition-colors cursor-pointer whitespace-nowrap">
-            ✓ ডিফল্ট
-          </button>
-          <button id="createNewTabBtn" type="button" title="নতুন উদ্যোগের জন্য অটো ফর্মুলাসহ শিট ট্যাব তৈরি করুন" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold hover:bg-amber-500/30 transition-colors cursor-pointer whitespace-nowrap">
-            + নতুন ট্যাব
-          </button>
-        </div>
-      </div>
-
-      <!-- All Admin Controls (Mobile: 2 clean rows | Desktop: inline flex) -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
-        <div class="grid grid-cols-4 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
-          <button id="openAddDepositBtn" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow whitespace-nowrap">
-            <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>জমা<span class="hidden sm:inline"> যোগ</span></span>
-          </button>
-
-          <button id="openAddExpenseBtn" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow whitespace-nowrap">
-            <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>খরচ<span class="hidden sm:inline"> যোগ</span></span>
-          </button>
-
-          <button id="openAddDistBtn" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow whitespace-nowrap" title="বন্টন তালিকা যোগ করুন">
-            <i data-lucide="package-plus" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>বন্টন<span class="hidden sm:inline"> যোগ</span></span>
-          </button>
-
-          <!-- Admin Feature 4: অভ্যন্তরীণ তহবিল স্থানান্তর -->
-          <button id="openTransferBtn" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow whitespace-nowrap" title="একজনের হাত থেকে অন্যজনের হাতে টাকা স্থানান্তর">
-            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>হস্তান্তর</span>
-          </button>
-        </div>
-
-        <div class="flex items-center justify-between sm:justify-start gap-1.5 w-full sm:w-auto">
-          <!-- Admin Feature 5: নোটিশ আপডেট বাটন -->
-          <button id="openNoticeModalBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] sm:text-xs font-medium flex items-center gap-1 whitespace-nowrap" title="সাইটের নোটিশ এডিট করুন">
-            <i data-lucide="megaphone" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-            <span>নোটিশ</span>
-          </button>
-
-          <!-- Admin: উদ্যোগ ও ছবি ব্যবস্থাপনা -->
-          <button id="openInitiativesTrialBtn" onclick="openInitiativesPage()" class="px-2 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] sm:text-xs font-semibold flex items-center gap-1 cursor-pointer whitespace-nowrap" title="উদ্যোগ ও কাজের ছবি পেজ খুলুন">
-            <i data-lucide="award" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-            <span>উদ্যোগ</span>
-          </button>
-
-          <!-- Admin Feature 1: এক্সেল রিপোর্ট ডাউনলোড -->
-          <button id="exportCsvBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] sm:text-xs font-medium flex items-center gap-1 whitespace-nowrap" title="এক্সেল (CSV) ডাউনলোড করুন">
-            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-            <span>এক্সেল</span>
-          </button>
-
-          <!-- Admin Feature 2: পিন পরিবর্তন বাটন -->
-          <button id="openChangePinBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0" title="এডমিন পিন পরিবর্তন করুন">
-            <i data-lucide="key-round" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400"></i>
-          </button>
-
-          <!-- শিট লিংক সেটিংস -->
-          <button id="sheetSettingsBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0" title="গুগল শিট Web App লিংক">
-            <i data-lucide="sheet" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-400"></i>
-          </button>
-
-          <!-- এডমিন লগআউট বাটন -->
-          <button onclick="toggleAdminAuth()" class="px-2 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition-colors shrink-0 whitespace-nowrap" title="এডমিন লগআউট">
-            <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
-            <span class="hidden sm:inline">লগআউট</span>
-          </button>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- Main Container (Dashboard Page) -->
+  <!-- Main Container (Dashboard Page - Clean User View) -->
   <main id="dashboardView" class="max-w-6xl mx-auto px-3 sm:px-4 pt-2 pb-3 sm:pt-4 sm:pb-6 flex-1 w-full space-y-2.5 sm:space-y-4">
 
     <!-- Admin Only Entry Button: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ -->
@@ -486,6 +401,134 @@
       </div>
     </div>
 
+  </main>
+
+  <!-- Separate Full-Page View: এডমিন কন্ট্রোল প্যানেল (Mobile-First Dedicated Admin Page) -->
+  <main id="adminPageView" class="hidden max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-5 flex-1 w-full space-y-3 sm:space-y-4">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-amber-500/30 rounded-2xl p-2.5 sm:p-3.5 shadow-lg">
+      <button type="button" onclick="goHomePage()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
+        <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-400"></i>
+        <span>হোম পেজ</span>
+      </button>
+
+      <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-300">
+        <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+        <span>এডমিন প্যানেল</span>
+      </div>
+
+      <button type="button" onclick="toggleAdminAuth()" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        <span>লগআউট</span>
+      </button>
+    </div>
+
+    <!-- 1. চলতি উদ্যোগ (Initiative / Sheet Tab Switcher) -->
+    <div id="adminTabSelectorWrapper" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="layers" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span class="text-xs text-slate-400 font-medium shrink-0">চলতি উদ্যোগ:</span>
+        <select id="adminTabSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white font-bold text-xs sm:text-sm focus:outline-none focus:border-amber-500 cursor-pointer flex-1 sm:flex-initial min-w-0">
+          <option value="">মূল শিট (ডিফল্ট)</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 sm:flex items-center gap-2">
+        <button id="setDefaultTabBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
+          ✓ ডিফল্ট সেট
+        </button>
+        <button id="createNewTabBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
+          + নতুন ট্যাব তৈরি
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. এক নজরে লাইভ হিসাব ও দায়িত্বশীলদের ব্যালেন্স -->
+    <div class="grid grid-cols-3 gap-2 sm:gap-3">
+      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 sm:p-4">
+        <div class="text-[10px] sm:text-xs text-slate-400">মোট জমা</div>
+        <div id="adminStatDeposit" class="text-sm sm:text-xl font-extrabold text-emerald-400 mt-0.5 tabular-nums">৳ 0</div>
+      </div>
+      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 sm:p-4">
+        <div class="text-[10px] sm:text-xs text-slate-400">মোট খরচ</div>
+        <div id="adminStatExpense" class="text-sm sm:text-xl font-extrabold text-rose-400 mt-0.5 tabular-nums">৳ 0</div>
+      </div>
+      <div class="rounded-2xl bg-emerald-950/35 border border-emerald-500/30 p-3 sm:p-4">
+        <div class="text-[10px] sm:text-xs text-emerald-300/80">অবশিষ্ট ফান্ড</div>
+        <div id="adminStatBalance" class="text-sm sm:text-xl font-extrabold text-white mt-0.5 tabular-nums">৳ 0</div>
+      </div>
+    </div>
+
+    <div id="adminReceiversStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3"></div>
+
+    <!-- 3. দ্রুত কার্যক্রম (বড় মোবাইল-ফ্রেন্ডলি ২x২ বাটন) -->
+    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-2.5">
+      <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+        <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+        <span>দ্রুত এন্ট্রি ও কার্যক্রম</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button id="openAddDepositBtn" class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 cursor-pointer active:scale-95 transition-all">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>জমা যোগ</span>
+        </button>
+        <button id="openAddExpenseBtn" class="py-3 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-600/20 cursor-pointer active:scale-95 transition-all">
+          <i data-lucide="minus-circle" class="w-4 h-4"></i>
+          <span>খরচ যোগ</span>
+        </button>
+        <button id="openAddDistBtn" class="py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-teal-600/20 cursor-pointer active:scale-95 transition-all">
+          <i data-lucide="package-plus" class="w-4 h-4"></i>
+          <span>বন্টন যোগ</span>
+        </button>
+        <button id="openTransferBtn" class="py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20 cursor-pointer active:scale-95 transition-all">
+          <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+          <span>তহবিল হস্তান্তর</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. ম্যানেজমেন্ট ও সেটিংস -->
+    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-2.5">
+      <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+        <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-400"></i>
+        <span>ম্যানেজমেন্ট ও সেটিংস</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <button id="openNoticeModalBtn" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="megaphone" class="w-4 h-4 text-amber-400"></i>
+          <span>নোটিশ</span>
+        </button>
+        <button id="openInitiativesTrialBtn" onclick="openInitiativesPage()" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
+          <span>উদ্যোগসমূহ</span>
+        </button>
+        <button id="exportCsvBtn" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+          <span>এক্সেল (CSV)</span>
+        </button>
+        <button id="openChangePinBtn" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
+          <span>পিন পরিবর্তন</span>
+        </button>
+        <button id="sheetSettingsBtn" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="sheet" class="w-4 h-4 text-teal-400"></i>
+          <span>শিট লিংক</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5. তালিকা ও সংশোধন (আসল নাম, রশিদ ও এডিট সহ) -->
+    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
+          <button type="button" onclick="setAdminRecordTab('deposits')" data-admin-tab="deposits" class="admin-rec-tab px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer">জমা তালিকা</button>
+          <button type="button" onclick="setAdminRecordTab('expenses')" data-admin-tab="expenses" class="admin-rec-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold cursor-pointer">খরচ তালিকা</button>
+          <button type="button" onclick="setAdminRecordTab('distributions')" data-admin-tab="distributions" class="admin-rec-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold cursor-pointer">বন্টন তালিকা</button>
+        </div>
+        <input type="text" id="adminRecordSearch" oninput="renderAdminRecords()" placeholder="নাম বা বিবরণ দিয়ে খুঁজুন..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 w-full sm:w-64">
+      </div>
+
+      <div id="adminRecordsContainer" class="space-y-2 max-h-[420px] overflow-y-auto pr-0.5"></div>
+    </div>
   </main>
 
   <!-- Separate Page View: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ -->
@@ -713,7 +756,7 @@
         <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-400/80"></i>
         <span>আজকের ভিজিটর: <strong id="footerDailyVisitorCount" class="text-slate-300 font-semibold"></strong></span>
       </span>
-      <a href="#admin" onclick="openModal('loginModal')" title="এডমিন প্রবেশ" class="text-slate-700 hover:text-amber-400 p-1 transition-colors select-none text-xs">🔒</a>
+      <a href="#admin" onclick="event.preventDefault(); openAdminOrLogin();" title="এডমিন প্রবেশ" class="text-slate-700 hover:text-amber-400 p-1 transition-colors select-none text-xs">🔒</a>
     </div>
   </footer>
 
@@ -2113,6 +2156,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261208"></script>
+  <script src="app.js?v=20261221"></script>
 </body>
 </html>

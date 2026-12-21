@@ -280,6 +280,7 @@ function toggleAdminAuth(e) {
     }
     updateAdminUI();
     render();
+    goHomePage(false);
     showToast('এডমিন লগআউট সম্পন্ন হয়েছে');
     return;
   }
@@ -1152,6 +1153,7 @@ function doLogin() {
     closeModal('loginModal');
     updateAdminUI();
     render();
+    openAdminPage();
     showToast('এডমিন মোড সক্রিয় হয়েছে!');
   } else {
     showToast('ভুল পিন কোড!', true);
@@ -1300,11 +1302,10 @@ function renderTransferHistory() {
 function updateAdminUI() {
   const adminAuthBtn = document.getElementById('adminAuthBtn');
   const btnText = document.getElementById('adminAuthBtnText');
-  const adminBar = document.getElementById('adminBar');
+  const headerAdminBtn = document.getElementById('headerAdminPanelBtn');
   const privacyBadge = document.getElementById('donorPrivacyBadge');
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
   const donateInfoBtn = document.getElementById('donateInfoBtn');
-  const adminTabSelectorWrapper = document.getElementById('adminTabSelectorWrapper');
 
   if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
 
@@ -1313,27 +1314,34 @@ function updateAdminUI() {
     donateInfoBtn.style.display = '';
   }
 
+  if (headerAdminBtn) {
+    if (isAdmin) {
+      headerAdminBtn.classList.remove('hidden');
+      headerAdminBtn.classList.add('flex');
+    } else {
+      headerAdminBtn.classList.add('hidden');
+      headerAdminBtn.classList.remove('flex');
+    }
+  }
+
+  // হোম পেজ (dashboardView) সবসময় ইউজারদের মতোই পরিষ্কার থাকবে
+  if (privacyBadge) {
+    privacyBadge.innerHTML = '<i data-lucide="eye-off" class="w-3 h-3"></i> দাতার নাম গোপন';
+    privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1";
+  }
+
   if (isAdmin) {
     if (btnText) btnText.innerText = "লগআউট";
-    if (adminBar) {
-      adminBar.style.display = 'block';
-      adminBar.classList.remove('hidden');
-    }
-    const trialEntry = document.getElementById('adminTrialInitiativesEntry');
-    if (trialEntry) {
-      trialEntry.classList.remove('hidden');
-      updateInitiativeEntryMeta();
-    }
     document.querySelectorAll('.admin-init-only').forEach(el => el.classList.remove('hidden'));
     const initPage = document.getElementById('initiativesPageView');
     if (initPage && !initPage.classList.contains('hidden')) {
       renderAdminTrialInitiatives();
     }
-    if (quickBtn) quickBtn.classList.remove('hidden');
-    if (privacyBadge) {
-      privacyBadge.innerHTML = '<i data-lucide="eye" class="w-3 h-3 text-emerald-400"></i> আসল নাম দৃশ্যমান';
-      privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold";
+    const admPage = document.getElementById('adminPageView');
+    if (admPage && !admPage.classList.contains('hidden')) {
+      renderAdminPage();
     }
+    if (quickBtn) quickBtn.classList.remove('hidden');
     const distPrivacyBadge = document.getElementById('distPrivacyBadge');
     if (distPrivacyBadge) {
       distPrivacyBadge.innerHTML = '<i data-lucide="eye" class="w-3 h-3 text-teal-400"></i> পূর্ণ নাম দৃশ্যমান';
@@ -1341,22 +1349,16 @@ function updateAdminUI() {
     }
   } else {
     if (btnText) btnText.innerText = "এডমিন";
-    if (adminBar) {
-      adminBar.style.display = 'none';
-      adminBar.classList.add('hidden');
+    const admPage = document.getElementById('adminPageView');
+    if (admPage && !admPage.classList.contains('hidden')) {
+      goHomePage(false);
     }
-    const trialEntry = document.getElementById('adminTrialInitiativesEntry');
-    if (trialEntry) trialEntry.classList.add('hidden');
     document.querySelectorAll('.admin-init-only').forEach(el => el.classList.add('hidden'));
     const initPage = document.getElementById('initiativesPageView');
     if (initPage && !initPage.classList.contains('hidden')) {
       goHomePage(false);
     }
     if (quickBtn) quickBtn.classList.add('hidden');
-    if (privacyBadge) {
-      privacyBadge.innerHTML = '<i data-lucide="eye-off" class="w-3 h-3"></i> দাতার নাম গোপন';
-      privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1";
-    }
     const distPrivacyBadge = document.getElementById('distPrivacyBadge');
     if (distPrivacyBadge) {
       distPrivacyBadge.innerHTML = '<i data-lucide="eye-off" class="w-3 h-3"></i> নাম গোপন (সম্মান সুরক্ষা)';
@@ -1364,7 +1366,12 @@ function updateAdminUI() {
     }
   }
 
-  document.querySelectorAll('.admin-action-col').forEach(el => {
+  // হোম টেবিলের এডিট/রশিদ কলাম লুকানো থাকবে, এডমিন পেজে সবকিছু আলাদাভাবে দেখাবে
+  document.querySelectorAll('#dashboardView .admin-action-col').forEach(el => {
+    el.style.display = 'none';
+    el.classList.add('hidden');
+  });
+  document.querySelectorAll('#distributionPageView .admin-action-col').forEach(el => {
     if (isAdmin) {
       el.style.display = '';
       el.classList.remove('hidden');
@@ -1413,7 +1420,7 @@ function render() {
     const displayDeposits = [...realDeposits, ...transferDeposits];
 
     if (displayDeposits.length === 0) {
-      depTbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 5}" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
+      depTbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
     } else {
       depTbody.innerHTML = displayDeposits.map((item, idx) => {
         const isTrans = isTransferItem(item);
@@ -1451,25 +1458,11 @@ function render() {
                   ⇄ ${formatTaka(item.amount)}
                 </span>
               </td>
-              <!-- রশিদ কলাম (হস্তান্তরের জন্য রশিদের প্রয়োজন নেই) -->
-              ${isAdmin ? `
-                <td class="py-3 px-2 text-center admin-action-col text-slate-600 font-mono text-xs">—</td>
-              ` : ''}
-              <!-- এডিট বাটন (শুধুমাত্র এডমিন) -->
-              ${isAdmin ? `
-                <td class="py-3 px-3 text-center admin-action-col">
-                  <button onclick="openEditDeposit(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  </button>
-                </td>
-              ` : ''}
             </tr>
           `;
         }
 
-        const displayName = isAdmin 
-          ? `<span class="text-white font-semibold">${item.donor || 'অজ্ঞাত'}</span>` 
-          : `<span class="text-emerald-400/90 font-medium">শুভাকাঙ্ক্ষী #${idx + 1}</span>`;
+        const displayName = `<span class="text-emerald-400/90 font-medium">শুভাকাঙ্ক্ষী #${idx + 1}</span>`;
 
         const methodBadge = (() => {
           const m = (item.method || item.channel || 'বিকাশ').toLowerCase();
@@ -1494,33 +1487,17 @@ function render() {
               ${methodBadge}
             </td>
             <td class="py-2 sm:py-2.5 px-2.5 sm:px-3 text-right font-mono font-bold text-emerald-400 text-xs">${formatTaka(item.amount)}</td>
-            <!-- রশিদ কলাম (শুধুমাত্র এডমিনদের জন্য দৃশ্যমান) -->
-            ${isAdmin ? `
-              <td class="py-2.5 px-2 text-center admin-action-col">
-                <button onclick="viewReceipt(${item.id})" title="অনলাইন রশিদ দেখুন / লিংক কপি করুন" class="p-1.5 rounded-lg text-teal-400 hover:text-white hover:bg-slate-800 transition-colors">
-                  <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
-                </button>
-              </td>
-            ` : ''}
-            <!-- Admin Feature 3: শুধুমাত্র এডিট বাটন (এডমিনদের জন্য) -->
-            ${isAdmin ? `
-              <td class="py-2.5 px-3 text-center admin-action-col">
-                <button onclick="openEditDeposit(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-              </td>
-            ` : ''}
           </tr>
         `;
       }).join('');
     }
   }
 
-  // ২. খরচের তালিকা রেন্ডার
+  // ২. খরচের তালিকা রেন্ডার (হোম পেজে ইউজার ভিউ)
   const expTbody = document.getElementById('expensesTbody');
   if (expTbody) {
     if (currentData.expenses.length === 0) {
-      expTbody.innerHTML = `<tr><td colspan="${isAdmin ? 8 : 7}" class="py-8 text-center text-slate-500">এখনো কোনো খরচ হয়নি</td></tr>`;
+      expTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">এখনো কোনো খরচ হয়নি</td></tr>`;
     } else {
       expTbody.innerHTML = currentData.expenses.map((item, idx) => {
         return `
@@ -1534,14 +1511,6 @@ function render() {
             <td class="hidden sm:table-cell py-2.5 px-2 text-right text-slate-400 font-mono text-[11px]">${item.perKg ? formatTaka(item.perKg) : '—'}</td>
             <td class="py-2 sm:py-2.5 px-1.5 sm:px-2 text-right text-slate-400 font-mono text-[11px]">${item.kgBox || '—'}</td>
             <td class="py-2 sm:py-2.5 px-2 sm:px-2.5 text-right font-mono font-bold text-rose-400 text-xs">${formatTaka(item.amount)}</td>
-            <!-- Admin Feature 3: শুধুমাত্র এডিট বাটন (ডিলিট অপশন থাকবে না) -->
-            ${isAdmin ? `
-              <td class="py-2.5 px-2 text-center admin-action-col">
-                <button onclick="openEditExpense(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-              </td>
-            ` : ''}
           </tr>
         `;
       }).join('');
@@ -2401,17 +2370,23 @@ function checkSecretAdminTrigger() {
         pinInp.value = '';
         setTimeout(() => pinInp.focus(), 150);
       }
+    } else {
+      openAdminPage(false);
     }
   }
 
   // হ্যাশ চেঞ্জ ইভেন্ট (যদি কেউ পেইজে থাকা অবস্থাতেই এড্রেসবারে #admin লেখে)
   window.addEventListener('hashchange', () => {
-    if (window.location.hash.toLowerCase() === '#admin' && !isAdmin) {
-      openModal('loginModal');
-      const pinInp = document.getElementById('adminPinInput');
-      if (pinInp) {
-        pinInp.value = '';
-        setTimeout(() => pinInp.focus(), 150);
+    if (window.location.hash.toLowerCase() === '#admin') {
+      if (!isAdmin) {
+        openModal('loginModal');
+        const pinInp = document.getElementById('adminPinInput');
+        if (pinInp) {
+          pinInp.value = '';
+          setTimeout(() => pinInp.focus(), 150);
+        }
+      } else {
+        openAdminPage(false);
       }
     }
   });
@@ -3019,9 +2994,11 @@ function openDistributionPage(updateHash = true) {
   const distPage = document.getElementById('distributionPageView');
   const sumPage = document.getElementById('summaryPageView');
   const initPage = document.getElementById('initiativesPageView');
+  const admPage = document.getElementById('adminPageView');
   if (dash) dash.classList.add('hidden');
   if (sumPage) sumPage.classList.add('hidden');
   if (initPage) initPage.classList.add('hidden');
+  if (admPage) admPage.classList.add('hidden');
   if (distPage) distPage.classList.remove('hidden');
   renderDistributions();
   updateAdminUI();
@@ -3036,12 +3013,14 @@ function goHomePage(updateHash = true) {
   const distPage = document.getElementById('distributionPageView');
   const sumPage = document.getElementById('summaryPageView');
   const initPage = document.getElementById('initiativesPageView');
+  const admPage = document.getElementById('adminPageView');
   if (distPage) distPage.classList.add('hidden');
   if (sumPage) sumPage.classList.add('hidden');
   if (initPage) initPage.classList.add('hidden');
+  if (admPage) admPage.classList.add('hidden');
   if (dash) dash.classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (updateHash && (window.location.hash === '#distributions' || window.location.hash === '#summary' || window.location.hash === '#initiatives')) {
+  if (updateHash && (window.location.hash === '#distributions' || window.location.hash === '#summary' || window.location.hash === '#initiatives' || window.location.hash === '#admin')) {
     history.pushState({ page: 'dashboard' }, '', window.location.pathname + window.location.search);
   }
 }
@@ -3066,6 +3045,9 @@ window.addEventListener('popstate', () => {
     openSummaryPage(false);
   } else if (window.location.hash === '#initiatives') {
     openInitiativesPage(false);
+  } else if (window.location.hash === '#admin') {
+    if (isAdmin) openAdminPage(false);
+    else openAdminOrLogin();
   } else {
     goHomePage(false);
   }
@@ -3077,6 +3059,8 @@ if (window.location.hash === '#distributions') {
   setTimeout(() => openSummaryPage(false), 50);
 } else if (window.location.hash === '#initiatives') {
   setTimeout(() => openInitiativesPage(false), 50);
+} else if (window.location.hash === '#admin') {
+  setTimeout(() => { if (isAdmin) openAdminPage(false); }, 50);
 }
 
 // মাঠ পর্যায়ে বন্টনের জন্য প্রফেশনাল A4 প্রিন্ট শিট তৈরি
@@ -3434,9 +3418,11 @@ function openSummaryPage(updateHash = true) {
   const distPage = document.getElementById('distributionPageView');
   const sumPage = document.getElementById('summaryPageView');
   const initPage = document.getElementById('initiativesPageView');
+  const admPage = document.getElementById('adminPageView');
   if (dash) dash.classList.add('hidden');
   if (distPage) distPage.classList.add('hidden');
   if (initPage) initPage.classList.add('hidden');
+  if (admPage) admPage.classList.add('hidden');
   if (sumPage) sumPage.classList.remove('hidden');
 
   renderSummaryPageContent();
@@ -4156,9 +4142,11 @@ function openInitiativesPage(updateHash = true) {
   const distPage = document.getElementById('distributionPageView');
   const sumPage = document.getElementById('summaryPageView');
   const initPage = document.getElementById('initiativesPageView');
+  const admPage = document.getElementById('adminPageView');
   if (dash) dash.classList.add('hidden');
   if (distPage) distPage.classList.add('hidden');
   if (sumPage) sumPage.classList.add('hidden');
+  if (admPage) admPage.classList.add('hidden');
   if (initPage) initPage.classList.remove('hidden');
   renderAdminTrialInitiatives();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4186,3 +4174,196 @@ window.deleteInitiativeTrial = deleteInitiativeTrial;
 window.openInitiativePhotoList = openInitiativePhotoList;
 window.openInitiativeLightbox = openInitiativeLightbox;
 window.stepInitiativeLightbox = stepInitiativeLightbox;
+
+// =========================================================
+// DEDICATED FULL-PAGE ADMIN PANEL (Mobile-First Control)
+// =========================================================
+let activeAdminRecordTab = 'deposits';
+
+function openAdminOrLogin() {
+  if (isAdmin) {
+    openAdminPage();
+  } else {
+    openModal('loginModal');
+    const pinInp = document.getElementById('adminPinInput');
+    if (pinInp) {
+      pinInp.value = '';
+      setTimeout(() => pinInp.focus(), 100);
+    }
+  }
+}
+
+function openAdminPage(updateHash = true) {
+  if (!isAdmin) {
+    openAdminOrLogin();
+    return;
+  }
+  const dash = document.getElementById('dashboardView');
+  const distPage = document.getElementById('distributionPageView');
+  const sumPage = document.getElementById('summaryPageView');
+  const initPage = document.getElementById('initiativesPageView');
+  const admPage = document.getElementById('adminPageView');
+
+  if (dash) dash.classList.add('hidden');
+  if (distPage) distPage.classList.add('hidden');
+  if (sumPage) sumPage.classList.add('hidden');
+  if (initPage) initPage.classList.add('hidden');
+  if (admPage) admPage.classList.remove('hidden');
+
+  renderAdminPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (window.lucide) lucide.createIcons();
+  if (updateHash && window.location.hash !== '#admin') {
+    history.pushState({ page: 'admin' }, '', '#admin');
+  }
+}
+
+function renderAdminPage() {
+  if (!isAdmin) return;
+  const isTransferItem = (d) => Boolean(d.isTransfer || (d.amount < 0) || String(d.donor || '').includes('হস্তান্তর') || String(d.donor || '').toLowerCase().includes('transfer'));
+  const realDeposits = (currentData.deposits || []).filter(d => !isTransferItem(d));
+  const totalDep = (currentData.summary && typeof currentData.summary.totalDeposit === 'number')
+    ? currentData.summary.totalDeposit
+    : realDeposits.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+  const totalExp = (currentData.expenses || []).reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+  const balance = totalDep - totalExp;
+
+  const elDep = document.getElementById('adminStatDeposit');
+  const elExp = document.getElementById('adminStatExpense');
+  const elBal = document.getElementById('adminStatBalance');
+  if (elDep) elDep.textContent = formatTaka(totalDep);
+  if (elExp) elExp.textContent = formatTaka(totalExp);
+  if (elBal) elBal.textContent = formatTaka(balance);
+
+  const recStrip = document.getElementById('adminReceiversStrip');
+  if (recStrip) {
+    const recs = currentData.receivers || [];
+    recStrip.innerHTML = recs.map(r => {
+      const nameKey = (r.name || '').toLowerCase();
+      const direct = (currentData.deposits || []).filter(d => !isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const tOut = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.donor || '').toLowerCase().includes(nameKey)).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const tIn = (currentData.deposits || []).filter(d => isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const recv = (tOut > 0 || tIn > 0) ? (direct + tIn - tOut) : (Number(r.received) || direct);
+      const exp = Number(r.expense) || 0;
+      const bal = recv - exp;
+      return `
+        <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-200 truncate">${escapeHtmlSafe(r.name)}</span>
+          <span class="font-mono text-xs font-bold ${bal > 0 ? 'text-emerald-400' : 'text-slate-400'} shrink-0">${formatTaka(bal)}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  renderAdminRecords();
+}
+
+function setAdminRecordTab(tab) {
+  activeAdminRecordTab = tab || 'deposits';
+  document.querySelectorAll('.admin-rec-tab').forEach(btn => {
+    const active = btn.getAttribute('data-admin-tab') === activeAdminRecordTab;
+    btn.className = active
+      ? 'admin-rec-tab px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer'
+      : 'admin-rec-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold cursor-pointer hover:bg-slate-700';
+  });
+  renderAdminRecords();
+}
+
+function renderAdminRecords() {
+  const container = document.getElementById('adminRecordsContainer');
+  if (!container) return;
+  const q = (document.getElementById('adminRecordSearch')?.value || '').trim().toLowerCase();
+  const isTransferItem = (d) => Boolean(d.isTransfer || (d.amount < 0) || String(d.donor || '').includes('হস্তান্তর') || String(d.donor || '').toLowerCase().includes('transfer'));
+
+  if (activeAdminRecordTab === 'deposits') {
+    const list = (currentData.deposits || []).filter(item => {
+      if (!q) return true;
+      return (item.donor || '').toLowerCase().includes(q) ||
+             (item.receiver || '').toLowerCase().includes(q) ||
+             (item.method || '').toLowerCase().includes(q);
+    });
+    if (list.length === 0) {
+      container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">কোনো জমার তথ্য পাওয়া যায়নি</div>`;
+      return;
+    }
+    container.innerHTML = list.map((item, idx) => {
+      const isTrans = isTransferItem(item);
+      return `
+        <div class="rounded-xl bg-slate-950/80 border ${isTrans ? 'border-indigo-500/35' : 'border-slate-800'} p-3 flex items-center justify-between gap-2.5">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-mono text-slate-500">#${idx + 1}</span>
+              <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtmlSafe(item.donor || 'অজ্ঞাত')}</span>
+              <span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-300 text-[10px] border border-teal-500/25">${escapeHtmlSafe(item.receiver || '—')}</span>
+            </div>
+            <div class="text-[11px] text-slate-400">${escapeHtmlSafe(item.method || 'বিকাশ')} • ${formatDateDisplay(item.date)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="font-mono font-bold text-xs sm:text-sm ${isTrans ? 'text-indigo-300' : 'text-emerald-400'} mr-1">${formatTaka(item.amount)}</span>
+            ${!isTrans ? `<button type="button" onclick="viewReceipt(${item.id})" title="রশিদ" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-400 cursor-pointer"><i data-lucide="receipt" class="w-3.5 h-3.5"></i></button>` : ''}
+            <button type="button" onclick="openEditDeposit(${item.id})" title="এডিট" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else if (activeAdminRecordTab === 'expenses') {
+    const list = (currentData.expenses || []).filter(item => {
+      if (!q) return true;
+      return (item.description || '').toLowerCase().includes(q) ||
+             (item.spender || '').toLowerCase().includes(q);
+    });
+    if (list.length === 0) {
+      container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">কোনো খরচের তথ্য পাওয়া যায়নি</div>`;
+      return;
+    }
+    container.innerHTML = list.map((item, idx) => `
+      <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 flex items-center justify-between gap-2.5">
+        <div class="min-w-0 space-y-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-mono text-slate-500">#${idx + 1}</span>
+            <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtmlSafe(item.description || 'খরচ')}</span>
+            <span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[10px] border border-rose-500/25">${escapeHtmlSafe(item.spender || '—')}</span>
+          </div>
+          <div class="text-[11px] text-slate-400">${formatDateDisplay(item.date)}${item.kgBox ? ' • পরিমাণ: ' + escapeHtmlSafe(item.kgBox) : ''}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="font-mono font-bold text-xs sm:text-sm text-rose-400 mr-1">${formatTaka(item.amount)}</span>
+          <button type="button" onclick="openEditExpense(${item.id})" title="এডিট" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    const list = (currentData.distributions || []).filter(item => {
+      if (!q) return true;
+      return (item.name || '').toLowerCase().includes(q) ||
+             (item.address || '').toLowerCase().includes(q) ||
+             (item.item || '').toLowerCase().includes(q);
+    });
+    if (list.length === 0) {
+      container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">কোনো বন্টনের তথ্য পাওয়া যায়নি</div>`;
+      return;
+    }
+    container.innerHTML = list.map((item, idx) => `
+      <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 flex items-center justify-between gap-2.5">
+        <div class="min-w-0 space-y-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-mono text-slate-500">#${idx + 1}</span>
+            <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtmlSafe(item.name || '—')}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 truncate">${escapeHtmlSafe(item.address || '—')} • ${escapeHtmlSafe(item.item || 'সহায়তা')}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openEditDist('${item.id}')" title="এডিট" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+          <button type="button" onclick="deleteDistribution('${item.id}')" title="ডিলিট" class="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  if (window.lucide) lucide.createIcons();
+}
+
+window.openAdminOrLogin = openAdminOrLogin;
+window.openAdminPage = openAdminPage;
+window.setAdminRecordTab = setAdminRecordTab;
+window.renderAdminRecords = renderAdminRecords;
