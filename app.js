@@ -1309,9 +1309,25 @@ function updateAdminUI() {
 
   if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
 
+  const isAdminPageActive = Boolean(document.getElementById('adminPageView') && !document.getElementById('adminPageView').classList.contains('hidden'));
+  const openDistModalBtn = document.getElementById('openDistModalBtn');
   if (donateInfoBtn) {
-    donateInfoBtn.classList.remove('hidden');
-    donateInfoBtn.style.display = '';
+    if (isAdminPageActive) {
+      donateInfoBtn.classList.add('hidden');
+      donateInfoBtn.style.display = 'none';
+    } else {
+      donateInfoBtn.classList.remove('hidden');
+      donateInfoBtn.style.display = '';
+    }
+  }
+  if (openDistModalBtn) {
+    if (isAdminPageActive) {
+      openDistModalBtn.classList.add('hidden');
+      openDistModalBtn.style.display = 'none';
+    } else {
+      openDistModalBtn.classList.remove('hidden');
+      openDistModalBtn.style.display = '';
+    }
   }
 
   if (headerAdminBtn) {
@@ -3023,6 +3039,7 @@ function goHomePage(updateHash = true) {
   if (initPage) initPage.classList.add('hidden');
   if (admPage) admPage.classList.add('hidden');
   if (dash) dash.classList.remove('hidden');
+  updateAdminUI();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (updateHash && (window.location.hash === '#distributions' || window.location.hash === '#summary' || window.location.hash === '#initiatives' || window.location.hash === '#admin')) {
     history.pushState({ page: 'dashboard' }, '', window.location.pathname + window.location.search);
@@ -4214,6 +4231,7 @@ function openAdminPage(updateHash = true) {
   if (initPage) initPage.classList.add('hidden');
   if (admPage) admPage.classList.remove('hidden');
 
+  updateAdminUI();
   renderAdminPage();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (window.lucide) lucide.createIcons();
