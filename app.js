@@ -1853,8 +1853,12 @@ function renderInitiativeSelector() {
   const headerWrapper = document.getElementById('initiativeSelectorWrapper');
   const adminSelect = document.getElementById('adminTabSelect');
 
-  const tabs = currentData.availableTabs || [];
+  const hiddenTabs = ['শর্ট হিসাব', 'data'];
   const currentTab = currentData.tabName || getActiveTab() || "Ramadan 2027";
+  const tabs = (currentData.availableTabs || []).filter(t => {
+    const clean = String(t || '').trim().toLowerCase();
+    return !hiddenTabs.includes(clean) || t === currentTab;
+  });
 
   // এডমিন বারের ড্রপডাউন পপুলেট করা
   if (adminSelect) {

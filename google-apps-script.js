@@ -138,7 +138,7 @@ function doGet(e) {
     var availableTabs = [];
     for (var i = 0; i < allSheets.length; i++) {
       var sName = allSheets[i].getName();
-      if (sName !== "Notice" && sName !== "Transfers" && sName !== "Config" && sName !== "Initiatives") {
+      if (sName !== "Notice" && sName !== "Transfers" && sName !== "Config" && sName !== "Initiatives" && sName !== "শর্ট হিসাব" && sName.toLowerCase() !== "data") {
         availableTabs.push(sName);
       }
     }
