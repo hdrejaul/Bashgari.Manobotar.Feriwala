@@ -1147,14 +1147,30 @@ function doLogin() {
   const validName = ALLOWED_ADMIN_NAMES[rawName] || '';
   const pin = pinInput?.value.trim();
 
+  const setLoginAlert = (msg) => {
+    const box = document.getElementById('loginAlertBanner');
+    const txt = document.getElementById('loginAlertText');
+    if (box && txt) {
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    showToast(msg, true);
+  };
+  const clearLoginAlert = () => {
+    const box = document.getElementById('loginAlertBanner');
+    if (box) box.classList.add('hidden');
+  };
+  clearLoginAlert();
+
   if (!rawName) {
-    showToast('আপনি এডমিন হলে আপনার নাম দিন!', true);
+    setLoginAlert('আপনি এডমিন হলে আপনার নাম দিন!');
     if (nameInput) nameInput.focus();
     return;
   }
 
   if (!validName) {
-    showToast('সঠিক এডমিন নাম দিন!', true);
+    setLoginAlert('সঠিক এডমিন নাম দিন!');
     if (nameInput) nameInput.focus();
     return;
   }
@@ -1184,12 +1200,14 @@ function doLogin() {
     openAdminPage();
     showToast(`স্বাগতম, ${validName}! এডমিন মোড সক্রিয় হয়েছে।`);
   } else {
-    showToast('ভুল পিন কোড!', true);
+    setLoginAlert('ভুল পিন কোড!');
   }
 }
 
 // লগইন মডাল ওপেন হলে সংরক্ষিত পিন ও নাম অটো-লোড করা
 function prepareLoginModal() {
+  const alertBox = document.getElementById('loginAlertBanner');
+  if (alertBox) alertBox.classList.add('hidden');
   const nameInput = document.getElementById('adminNameInput');
   const pinInput = document.getElementById('adminPinInput');
   const rememberCheckbox = document.getElementById('rememberPinCheckbox');
@@ -2933,18 +2951,26 @@ function closeModal(id, fromPopstate = false) {
   }
 }
 
-// টোস্ট
+// টোস্ট (শীর্ষে প্রিমিয়াম সতর্কতা / সফল বার্তা)
+let toastTimer = null;
 function showToast(msg, isError = false) {
   const t = document.getElementById('toast');
   if (!t) return;
-  t.innerText = msg;
-  t.className = `fixed bottom-4 right-4 z-[100] px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl transition-all ${
-    isError 
-      ? 'bg-rose-900 border-rose-400/60 text-white' 
-      : 'bg-emerald-900 border-emerald-400/60 text-white'
+  if (toastTimer) clearTimeout(toastTimer);
+  t.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-sm px-4 py-3 rounded-2xl border border-l-4 backdrop-blur-md text-xs font-semibold shadow-2xl flex items-center gap-2.5 transition-all ${
+    isError
+      ? 'bg-rose-950/95 border-rose-500/40 border-l-rose-400 text-rose-100 shadow-rose-950/60'
+      : 'bg-emerald-950/95 border-emerald-500/40 border-l-emerald-400 text-emerald-100 shadow-emerald-950/60'
   }`;
+  t.innerHTML = `
+    <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${isError ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">
+      <i data-lucide="${isError ? 'alert-triangle' : 'check-circle-2'}" class="w-4 h-4"></i>
+    </span>
+    <span class="leading-snug">${escapeHtmlSafe(msg)}</span>
+  `;
   t.classList.remove('hidden');
-  setTimeout(() => t.classList.add('hidden'), 3000);
+  if (window.lucide) lucide.createIcons();
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
 }
 
 // Global window exports for inline HTML handlers
