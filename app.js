@@ -140,6 +140,22 @@ function loadCachedData() {
   } catch (e) {}
 }
 
+let hasLiveDataArrived = false;
+
+async function preloadSnapshotData() {
+  try {
+    const res = await fetch(CONFIG.DATA_JSON_URL);
+    if (!res.ok || hasLiveDataArrived) return;
+    const data = await res.json();
+    if (!hasLiveDataArrived && data && (data.deposits || data.expenses)) {
+      currentData = data;
+      render();
+      initNotice();
+      hideSiteLoader();
+    }
+  } catch (e) {}
+}
+
 // অ্যাপ রান
 async function startApp() {
   // রিলোড দিলে যেন সবসময় আসল ডিফল্ট ট্যাব লোড হয় (পুরানো সিলেক্ট করা ট্যাব যেন আটকে না থাকে)
@@ -147,7 +163,13 @@ async function startApp() {
   previewTabName = "";
 
   // ১. মেমোরি থেকে তাৎক্ষণিক ০.০৫ সেকেন্ডে সম্পূর্ণ ড্যাশবোর্ড রেন্ডার
+  const hadCache = !!localStorage.getItem('bm_cached_data');
   loadCachedData();
+
+  // নতুন ভিজিটর হলে (ক্যাশ না থাকলে) সাথে সাথে data.json স্ন্যাপশট দেখিয়ে লোডার সরানো
+  if (!hadCache) {
+    preloadSnapshotData();
+  }
 
   // পেজ ওপেন হওয়ার সাথে সাথে তাৎক্ষণিক নোটিশ ইনিট (০ মিলিসেকেন্ডে রেন্ডার)
   initNotice();
@@ -167,7 +189,7 @@ async function startApp() {
   const inp = document.getElementById('inpSheetUrl');
   if (inp && currentApi) inp.value = currentApi;
 
-  // ব্যাকগ্রাউন্ডে গুগল শিট থেকে লাইভ সিঙ্ক (ইউজারকে আটকে রাখবে না)
+  // ব্যাকগ্রাউন্ডে গুগল শিট থেকে নীরব লাইভ সিঙ্ক (ইউজারকে আটকে রাখবে না)
   const loaderFailsafe = setTimeout(hideSiteLoader, 10000);
   loadGlobalData(true).finally(() => {
     clearTimeout(loaderFailsafe);
@@ -2859,6 +2881,7 @@ async function fetchData(url, isSilent = false) {
       } catch (eCache) {}
 
       // ডাটা পরিবর্তন হলে বা ম্যানুয়াল রিফ্রেশে রেন্ডার হবে
+      hasLiveDataArrived = true;
       if (Array.isArray(data.initiatives)) {
         syncLiveInitiativesFromServer(data.initiatives);
       }
@@ -2869,8 +2892,6 @@ async function fetchData(url, isSilent = false) {
 
       if (!isSilent) {
         showToast('গুগল শিট থেকে ডাটা সিঙ্ক হয়েছে');
-      } else if (hasChanged) {
-        showToast('✨ গুগল শিটের নতুন তথ্য স্বয়ংক্রিয়ভাবে আপডেট হয়েছে!');
       }
       return true;
     }

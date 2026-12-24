@@ -2211,6 +2211,13 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261224_2" defer></script>
+  <script src="app.js?v=20261224_3" defer></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js?v=1').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
