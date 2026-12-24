@@ -2305,7 +2305,7 @@ function printReceiptDirectly() {
     <head>
       <meta charset="UTF-8">
       <title>রশিদ_${currentReceiptId || '001'} - বাঁশগাড়ি মানবতার ফেরিওয়ালা</title>
-      <script src="https://cdn.tailwindcss.com"></script>
+      <link rel="stylesheet" href="tailwind.min.css?v=20261224_1">
       <link rel="stylesheet" href="styles.css">
       <script src="https://unpkg.com/lucide@latest"></script>
       <style>
