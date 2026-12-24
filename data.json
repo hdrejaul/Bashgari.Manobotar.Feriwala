@@ -1,84 +1,230 @@
 {
   "status": "success",
   "tabName": "Ramadan 2027",
+  "defaultTab": "Ramadan 2027",
   "availableTabs": [
-    "Ramadan 2027"
+    "শীত ডোনেশন ২০২৩",
+    "শীত বস্ত্র বন্টন ২০২৩",
+    "রোজা ডোনেশন ২০২৩",
+    "রোজা বন্টন তালিকা ২০২৩",
+    "দেয়াল মেরামত হিসাব",
+    "রোজার মোট খরচ",
+    "শীত ডোনেশন ২০২৪",
+    "শীত বস্ত্র বন্টন ২০২৪",
+    "রোজা ডোনেশন ২০২4",
+    "রোজা বন্টন তালিকা ২০২4",
+    "মসজিদ",
+    "রোজা ডোনেশন ২০২5",
+    "রোজা বন্টন তালিকা ২০২5",
+    "ডোনেশন ২০২5",
+    "Ramadan26",
+    "রোজা বন্টন ২০২6",
+    "Ramadan 2027",
+    "শর্ট হিসাব",
+    "Data"
   ],
-  "adminPin": "1234",
-  "lastUpdated": "2026-11-21T21:26:00.000Z",
+  "config": {
+    "ADMIN_PIN": "1122",
+    "ACTIVE_TAB": "Ramadan 2027",
+    "NOTICE_TEXT": "🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে —যারা মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।",
+    "NOTICE_VISIBLE": "true",
+    "BKASH_NUMBER": "01517-824188",
+    "NAGAD_NUMBER": "01517-824188",
+    "BANK_ACCOUNT": "1051260048732",
+    "BANK_NAME": "Eastern Bank PLC.",
+    "BANK_ACCOUNT_NAME": "Rejaul Karim",
+    "BANK_BRANCH": "Sonargaon Road",
+    "INITIATIVE_TARGET": "50000",
+    "INITIATIVES_JSON": "[{\"id\":\"init_1796415383576\",\"title\":\"djskjd\",\"date\":\"2022\",\"status\":\"completed\",\"raised\":\"2222222\",\"expense\":\"222\",\"fund\":\"2222\",\"families\":\"222\",\"beneficiaryUnit\":\"জন\",\"desc\":\"2222\",\"photos\":[{\"src\":\"https://lh3.googleusercontent.com/d/1_8Xb-GPowIdJ2oNzayODWjAGD3BEnk-6=w1200\",\"fileId\":\"\",\"title\":\"\"}]},{\"id\":\"init_1796411047601\",\"title\":\"k\",\"date\":\"23\",\"status\":\"completed\",\"raised\":\"1000\",\"expense\":\"900\",\"fund\":\"100\",\"families\":\"11\",\"beneficiaryUnit\":\"জন\",\"desc\":\"nothing\",\"photos\":[{\"src\":\"https://lh3.googleusercontent.com/d/1JQI-aEqDoEq-b-EjXRWcMKKA1cVbFd0L=w1200\",\"fileId\":\"1JQI-aEqDoEq-b-EjXRWcMKKA1cVbFd0L\",\"title\":\"\"}]}]"
+  },
+  "lastUpdated": "2026-12-24T07:21:55.012Z",
   "summary": {
-    "totalDeposit": 13950,
-    "totalExpense": 0,
-    "currentBalance": 13950
+    "totalDeposit": 14950,
+    "totalExpense": 9,
+    "currentBalance": 14941
   },
   "notice": {
-    "text": "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
+    "text": "🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে —যারা মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।",
     "visible": true
   },
   "deposits": [
     {
       "id": 1,
-      "date": "19 Oct 2026",
+      "date": "2026-10-19",
       "donor": "Alamin",
       "method": "Bkash",
       "receiver": "Rejaul",
-      "amount": 5100
+      "amount": 5100,
+      "isTransfer": false
     },
     {
       "id": 2,
-      "date": "3 Nov 2026",
+      "date": "2026-11-03",
       "donor": "Rahmatullah",
       "method": "Bkash",
       "receiver": "Rejaul",
-      "amount": 3000
+      "amount": 3000,
+      "isTransfer": false
     },
     {
       "id": 3,
-      "date": "19 Nov 2026",
+      "date": "2026-11-19",
       "donor": "Hridoy",
       "method": "Bkash",
       "receiver": "Rejaul",
-      "amount": 3150
+      "amount": 3150,
+      "isTransfer": false
     },
     {
       "id": 4,
-      "date": "19 Nov 2026",
+      "date": "2026-11-19",
       "donor": "Amir",
       "method": "Bkash",
       "receiver": "Arman",
-      "amount": 2700
+      "amount": 2700,
+      "isTransfer": false
+    },
+    {
+      "id": 5,
+      "date": "2026-12-03",
+      "donor": "Dipu",
+      "method": "Bkash",
+      "receiver": "Arman",
+      "amount": 800,
+      "isTransfer": false
+    },
+    {
+      "id": 6,
+      "date": "2026-12-03",
+      "donor": "Sumon",
+      "method": "Bkash",
+      "receiver": "Arman",
+      "amount": 200,
+      "isTransfer": false
     }
   ],
-  "expenses": [],
+  "expenses": [
+    {
+      "id": 6,
+      "date": "2026-12-04",
+      "spender": "Rejaul",
+      "description": "test",
+      "perKg": 0,
+      "kgBox": 0,
+      "amount": 1
+    },
+    {
+      "id": 7,
+      "date": "2026-12-04",
+      "spender": "Rejaul",
+      "description": "test",
+      "perKg": 0,
+      "kgBox": 0,
+      "amount": 2
+    },
+    {
+      "id": 8,
+      "date": "2026-12-04",
+      "spender": "Rejaul",
+      "description": "test",
+      "perKg": 2,
+      "kgBox": 3,
+      "amount": 6
+    }
+  ],
   "receivers": [
     {
       "sl": 1,
       "name": "Rejaul",
       "received": 11250,
-      "expense": 0,
-      "balance": 11250
+      "expense": 9,
+      "balance": 11241,
+      "transferredOut": 0
     },
     {
       "sl": 2,
       "name": "Arman",
-      "received": 2700,
+      "received": 3700,
       "expense": 0,
-      "balance": 2700
+      "balance": 3700,
+      "transferredOut": 0
     },
     {
       "sl": 3,
       "name": "Fayez",
       "received": 0,
       "expense": 0,
-      "balance": 0
+      "balance": 0,
+      "transferredOut": 0
     },
     {
       "sl": 4,
       "name": "Faruk",
       "received": 0,
       "expense": 0,
-      "balance": 0
+      "balance": 0,
+      "transferredOut": 0
     }
   ],
-  "transfers": []
+  "transfers": [],
+  "distributions": [
+    {
+      "id": 1,
+      "name": "k",
+      "address": "k",
+      "item": "ইফতার বাজার"
+    },
+    {
+      "id": 2,
+      "name": "Rahim",
+      "address": "bash",
+      "item": "ইফতার বাজার"
+    },
+    {
+      "id": 3,
+      "name": "সাইদুর মা",
+      "address": "জইল্লা বাড়ি",
+      "item": "ইফতার বাজার"
+    }
+  ],
+  "initiatives": [
+    {
+      "id": "init_1796415383576",
+      "title": "djskjd",
+      "date": "2022",
+      "status": "completed",
+      "raised": "2222222",
+      "expense": "222",
+      "fund": "2222",
+      "families": "222",
+      "beneficiaryUnit": "জন",
+      "desc": "2222",
+      "photos": [
+        {
+          "src": "https://lh3.googleusercontent.com/d/1_8Xb-GPowIdJ2oNzayODWjAGD3BEnk-6=w1200",
+          "fileId": "",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "id": "init_1796411047601",
+      "title": "k",
+      "date": "23",
+      "status": "completed",
+      "raised": "1000",
+      "expense": "900",
+      "fund": "100",
+      "families": "11",
+      "beneficiaryUnit": "জন",
+      "desc": "nothing",
+      "photos": [
+        {
+          "src": "https://lh3.googleusercontent.com/d/1JQI-aEqDoEq-b-EjXRWcMKKA1cVbFd0L=w1200",
+          "fileId": "1JQI-aEqDoEq-b-EjXRWcMKKA1cVbFd0L",
+          "title": ""
+        }
+      ]
+    }
+  ]
 }
