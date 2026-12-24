@@ -2,11 +2,16 @@ name: Auto Sync Sheet Data
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Runs once daily at 08:00 AM Bangladesh time (02:00 UTC)
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: sync-sheet-data
+  cancel-in-progress: false
 
 jobs:
   sync-data:
@@ -15,18 +20,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch latest Google Sheet data
+      - name: Fetch latest Google Sheet data safely
+        id: fetch
         run: |
           python3 - <<'EOF'
-          import json, urllib.request
+          import json, time, urllib.request
 
           API_URL = "https://script.google.com/macros/s/AKfycbzi4s44MUEXh1B7-C63roeQWfXoBmziU3KAbi-oUUWqM6bQ2Ej-KwTwQxejTKi8oyk/exec"
-          req = urllib.request.Request(API_URL, headers={"User-Agent": "BMF-AutoSync/1.0"})
-          with urllib.request.urlopen(req, timeout=30) as resp:
-              data = json.loads(resp.read().decode("utf-8"))
+          data = None
+          last_error = None
 
-          if not isinstance(data, dict) or data.get("status") != "success":
-              raise SystemExit("Invalid response from Google Sheet API; skipping update.")
+          for attempt in range(1, 4):
+              try:
+                  req = urllib.request.Request(API_URL, headers={"User-Agent": "BMF-AutoSync/1.0"})
+                  with urllib.request.urlopen(req, timeout=45) as resp:
+                      raw = resp.read().decode("utf-8")
+                  parsed = json.loads(raw)
+                  if isinstance(parsed, dict) and parsed.get("status") == "success" and isinstance(parsed.get("deposits"), list):
+                      data = parsed
+                      break
+                  last_error = "Unexpected JSON structure or status != success"
+              except Exception as e:
+                  last_error = str(e)
+              if attempt < 3:
+                  print(f"Attempt {attempt} failed ({last_error}); retrying in 10s...")
+                  time.sleep(10)
+
+          if data is None:
+              print(f"::warning::Skipping data.json update safely after 3 attempts: {last_error}")
+              raise SystemExit(0)
 
           # Never store admin PIN in public static data.json
           data.pop("adminPin", None)
