@@ -2,6 +2,10 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
 
+html, body {
+  overflow-x: clip;
+}
+
 body {
   font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
   background-color: #0b1120;
@@ -274,12 +278,12 @@ body {
 }
 
 @media screen and (max-width: 639px) {
-  div[id$="Modal"] {
+  div[id$="Modal"]:not(#shareSiteModal):not(#createTabModal):not(#initiativeLightboxModal) {
     padding: 0 !important;
     align-items: stretch !important;
   }
 
-  div[id$="Modal"] > div {
+  div[id$="Modal"]:not(#shareSiteModal):not(#createTabModal):not(#initiativeLightboxModal) > div {
     width: 100% !important;
     max-width: 100% !important;
     min-height: 100dvh !important;
