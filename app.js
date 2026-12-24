@@ -226,9 +226,12 @@ async function loadGlobalData(isSilent = true) {
   const tabName = getActiveTab();
   
   if (apiUrl) {
-    const fullFetchUrl = tabName 
-      ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(tabName)}&_t=${Date.now()}` 
-      : `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`;
+    const params = [];
+    if (tabName) params.push(`tab=${encodeURIComponent(tabName)}`);
+    if (!isSilent) params.push(`nocache=1&_t=${Date.now()}`);
+    const fullFetchUrl = params.length
+      ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}${params.join('&')}`
+      : apiUrl;
     const success = await fetchData(fullFetchUrl, isSilent);
     if (success) return;
   }
@@ -2734,7 +2737,7 @@ function checkDataChanged(oldData, newData) {
 let autoSyncTimer = null;
 let isSyncing = false;
 let syncPauseUntil = 0;
-const AUTO_SYNC_INTERVAL = 12000; // প্রতি ১২ সেকেন্ড পর পর ব্যাকগ্রাউন্ড লাইভ চেক
+const AUTO_SYNC_INTERVAL = 30000; // প্রতি ৩০ সেকেন্ড পর পর ব্যাকগ্রাউন্ড লাইভ চেক
 
 async function triggerAutoSync(isSilent = true) {
   if (isSyncing || (isSilent && Date.now() < syncPauseUntil)) return;
@@ -2745,9 +2748,12 @@ async function triggerAutoSync(isSilent = true) {
   updateSyncIndicator(true);
 
   const tabName = getActiveTab();
-  const fullFetchUrl = tabName 
-    ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(tabName)}&_t=${Date.now()}` 
-    : `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`;
+  const params = [];
+  if (tabName) params.push(`tab=${encodeURIComponent(tabName)}`);
+  if (!isSilent) params.push(`nocache=1&_t=${Date.now()}`);
+  const fullFetchUrl = params.length
+    ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}${params.join('&')}`
+    : apiUrl;
 
   try {
     await fetchData(fullFetchUrl, isSilent);
