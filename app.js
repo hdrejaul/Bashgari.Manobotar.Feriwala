@@ -113,6 +113,15 @@ function formatDateDisplay(dateStr, includeYear = false) {
 }
 
 // লোকাল ক্যাশ থেকে তাৎক্ষণিক ০.০৫ সেকেন্ডে সম্পূর্ণ ডাটা লোড ও রেন্ডার
+function hideSiteLoader() {
+  const overlay = document.getElementById('siteLoadingOverlay');
+  if (!overlay || overlay.style.display === 'none') return;
+  overlay.classList.add('is-hidden');
+  setTimeout(() => {
+    overlay.style.display = 'none';
+  }, 380);
+}
+
 function loadCachedData() {
   try {
     const cached = localStorage.getItem('bm_cached_data');
@@ -125,6 +134,7 @@ function loadCachedData() {
         }
         render();
         initNotice();
+        hideSiteLoader();
       }
     }
   } catch (e) {}
@@ -158,7 +168,10 @@ async function startApp() {
   if (inp && currentApi) inp.value = currentApi;
 
   // ব্যাকগ্রাউন্ডে গুগল শিট থেকে লাইভ সিঙ্ক (ইউজারকে আটকে রাখবে না)
-  loadGlobalData(true).then(() => {
+  const loaderFailsafe = setTimeout(hideSiteLoader, 10000);
+  loadGlobalData(true).finally(() => {
+    clearTimeout(loaderFailsafe);
+    hideSiteLoader();
     // নতুন কোনো দাতা প্রথমবার শেয়ার করা রশিদ লিংকে (?receipt=ID) ঢুকলে লাইভ ডাটা আসার পর রশিদ ওপেন নিশ্চিত করা
     checkUrlReceipt();
   });
@@ -2794,8 +2807,14 @@ function initAutoSync() {
 
 // শিট থেকে ডাটা ফেচ (রিয়েল-টাইম অটো রিফ্রেশ হ্যান্ডলিং সহ)
 async function fetchData(url, isSilent = false) {
+  let timeoutId = null;
   try {
-    const res = await fetch(url);
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    if (controller) {
+      timeoutId = setTimeout(() => controller.abort(), 8000);
+    }
+    const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+    if (timeoutId) clearTimeout(timeoutId);
     const data = await res.json();
     if (data && data.status === "success") {
       // যদি লোকালস্টোরেজে এডমিনের সেভ করা কাস্টম নোটিশ থাকে

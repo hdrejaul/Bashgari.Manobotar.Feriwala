@@ -30,7 +30,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261224_2">
+  <link rel="stylesheet" href="styles.css?v=20261224_3">
+  <meta name="theme-color" content="#0b1120">
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <!-- Modern Native HTML to Image Engine (Preserves Bengali Text & Ligatures 100% Perfectly) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.13/html-to-image.min.js" defer></script>
@@ -38,6 +39,30 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
+
+  <!-- Initial Site Loading Splash (Shown instantly until first data arrives; skipped if cached) -->
+  <div id="siteLoadingOverlay" role="status" aria-live="polite">
+    <div class="loader-ring-wrap">
+      <div class="loader-ring"></div>
+      <img src="logo.png" alt="বাঁশগাড়ি মানবতার ফেরিওয়ালা" class="loader-logo">
+    </div>
+    <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">বাঁশগাড়ি মানবতার ফেরিওয়ালা</h2>
+    <p class="mt-2 text-sm sm:text-base font-semibold text-emerald-300 flex items-center justify-center gap-1">
+      <span>একটু অপেক্ষা করুন, সাইট লোড হচ্ছে</span>
+      <span class="loader-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+    </p>
+    <p class="mt-1 text-[11px] sm:text-xs text-slate-400">সর্বশেষ হিসাব আনা হচ্ছে...</p>
+  </div>
+  <script>
+    (function(){
+      try {
+        if (localStorage.getItem('bm_cached_data')) {
+          var ov = document.getElementById('siteLoadingOverlay');
+          if (ov) ov.style.display = 'none';
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Public Announcement Banner (Scrolls away on scroll) -->
   <div id="noticeBanner" class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 border-b border-emerald-500/30 py-2 px-3 sm:px-4 text-xs text-emerald-300 flex items-center justify-between gap-2.5 sm:gap-3 shadow-inner">
@@ -2186,6 +2211,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261224_1" defer></script>
+  <script src="app.js?v=20261224_2" defer></script>
 </body>
 </html>
