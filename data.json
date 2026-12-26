@@ -37,7 +37,7 @@
     "INITIATIVE_TARGET": "50000",
     "INITIATIVES_JSON": "[{\"id\":\"init_1796415383576\",\"title\":\"djskjd\",\"date\":\"2022\",\"status\":\"completed\",\"raised\":\"2222222\",\"expense\":\"222\",\"fund\":\"2222\",\"families\":\"222\",\"beneficiaryUnit\":\"জন\",\"desc\":\"2222\",\"photos\":[{\"src\":\"https://lh3.googleusercontent.com/d/1_8Xb-GPowIdJ2oNzayODWjAGD3BEnk-6=w1200\",\"fileId\":\"\",\"title\":\"\"}]},{\"id\":\"init_1796411047601\",\"title\":\"k\",\"date\":\"23\",\"status\":\"completed\",\"raised\":\"1000\",\"expense\":\"900\",\"fund\":\"100\",\"families\":\"11\",\"beneficiaryUnit\":\"জন\",\"desc\":\"nothing\",\"photos\":[{\"src\":\"https://lh3.googleusercontent.com/d/1JQI-aEqDoEq-b-EjXRWcMKKA1cVbFd0L=w1200\",\"fileId\":\"1JQI-aEqDoEq-b-EjXRWcMKKA1cVbFd0L\",\"title\":\"\"}]}]"
   },
-  "lastUpdated": "2026-12-25T08:31:28.187Z",
+  "lastUpdated": "2026-12-26T08:06:44.033Z",
   "summary": {
     "totalDeposit": 14950,
     "totalExpense": 9,
